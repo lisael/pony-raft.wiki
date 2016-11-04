@@ -18,3 +18,4 @@ TODO: class model schema
 
 `raft/core/_test.pony` implements a full raft cluster into a single program, each node being an actor. There is no transport layer. At least none that I implemented myself, because we rely on pony messages. The state-machine is minimal, it just does nothing when asked to apply a command (thus, the client can't really retrieve data)
 
+[[images/test_process.png]]
