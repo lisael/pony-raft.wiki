@@ -1,10 +1,20 @@
-Welcome to the pony-raft wiki!
+# Pony-Raft
+
+A pure-pony Raft implementation
+
+## Philosophy and design choices
+
+Pony-raft is modular and versatile. The main goal is to implement a hierarchical, persistent, distributed KV store, ala etcd. However, I chose a modular design so that any program that need a consensus can cherry-pick parts of pony-raft and implement their own logic on top. I believe it's a better approach than forcing the user to mess with the provided KV Store.
+
+The main (read mandatory) part is Raft consensus implementation itself. From this point the user can plug the transport layer and the "State machine" (as in Raft terminology). Some more plugable layers may be added in the future, such as the persistence layer or the authentication layers (authentication of the client and of new raft nodes).
 
 ## Hacking
-The core implementation of the Raft algorithm is in core package.
+
+The core implementation of the Raft algorithm is in `raft/core` package.
 
 TODO: class model schema
 
-It is designed to abstract out the transport and the persistence layers.
+`core` is designed to abstract out the transport and the state-machine layers.
 
-`raft/core/_test.pony` implements a full raft cluster into a single program, each node being an actor
+`raft/core/_test.pony` implements a full raft cluster into a single program, each node being an actor. There is no transport layer. At least none that I implemented myself, because we rely on pony messages. The state-machine is minimal, it just does nothing when asked to apply a command (thus, the client can't really retrieve data)
+
