@@ -16,6 +16,23 @@ Raft terminology). Some more plugable layers may be added in the future, such
 as the persistence layer or the authentication layers (authentication of the
 client and of new raft nodes).
 
+
+### Stale Data
+
+Raft is designed to guarantee that any committed state machine command will
+eventually be applied to every state-machine in the cluster, in the same order.
+If a number of Raft clients need to share exactly the same data, they must only
+query the Raft leader. The client protocol (blue lines below) must then
+implement some kind of redirection to the leader and retry (possibly with
+round-robin) if no leader can be found at some point.
+
+Sometimes, retrieving slightly outdated data is OK. In that case, a raft server
+is able to tell how much outdated the data is. A client can then query any
+server, possibly with round-robin too if the answer is too much outdated. This
+also distributes the query workload. This strategy is better when the ratio
+query/update is high.
+
+
 ## Hacking
 
 The core implementation of the Raft algorithm is in `raft/core` package.
@@ -23,6 +40,7 @@ The core implementation of the Raft algorithm is in `raft/core` package.
 TODO: class model schema
 
 `core` is designed to abstract out the transport and the state-machine layers.
+
 
 ### Testing Architecture
 
@@ -58,6 +76,10 @@ same way they did with other `MainNodes` in the testing architecture.
 ### Embedding
 
 Suppose you're writing a distributed application and need a way to have a
-reliable consensus. 
+reliable consensus. Either you need precise up-to-date data, and you must
+implement a client that always query the master, as we did in the key-value
+store, or slightly stale data is OK, and this kind of setup is enough:
 
 [[images/embed.png]]
+
+
